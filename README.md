@@ -1,10 +1,24 @@
 # Stampa questa chat
 
-Apri `index.html` in un browser. Usa **Prova esempio** per vedere come funziona.
+Trasforma una chat WhatsApp in pagine da stampare o in un PDF, con le foto. Si apre nel browser e tutto resta sul tuo computer: non serve l'accesso a WhatsApp.
 
-1. Esporta la chat come TXT da WhatsApp. Se ricevi uno ZIP, estrailo prima.
-2. Usa **Apri file TXT**, poi **Aggiungi foto** per gli allegati che vuoi includere. L'abbinamento delle immagini usa il nome del file.
-3. Imposta il periodo e scegli se mostrare i messaggi di sistema.
-4. Controlla l'anteprima, poi **Stampa / salva PDF**. Nel dialogo di sistema scegli **Salva come PDF**.
+![Anteprima della chat di esempio](guida/anteprima.png)
 
-Funziona in locale senza rete. Nessun accesso all'account WhatsApp. Il formato delle esportazioni varia secondo piattaforma e lingua: se il parser perde una riga, conserva sempre il TXT originale.
+## Scaricare
+
+[Scarica lo ZIP](https://github.com/felipeherrera03-dev/stampa-questa-chat/archive/refs/heads/main.zip), estrailo e fai doppio clic su `index.html`. Con **Prova esempio** vedi subito come funziona.
+
+## Come si usa
+
+1. Sul telefono apri la chat, tocca i tre puntini (su iPhone il nome in alto), poi **Esporta chat**. Salva il file sul computer ed estrai il `.txt` se arriva uno ZIP.
+2. Premi **Apri file TXT**. Per le foto premi **Aggiungi foto** e selezionale tutte.
+3. Con **Dal** e **Al** scegli il periodo.
+4. Premi **Stampa / salva PDF**, poi **Salva come PDF**.
+
+Se compare «Nessun messaggio riconosciuto», cambia **Formato delle date del file**.
+
+## English
+
+Turns an exported WhatsApp chat (TXT and photos) into printable pages or a PDF, in your browser, offline. The interface is in Italian.
+
+Licenza [MIT](LICENSE).
