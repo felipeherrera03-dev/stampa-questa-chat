@@ -17,6 +17,8 @@ Trasforma una chat WhatsApp in pagine da stampare o in un PDF, con le foto. Si a
 
 Se compare «Nessun messaggio riconosciuto», cambia **Formato delle date del file**.
 
+Guida passo passo: [GUIDA.md](GUIDA.md).
+
 ## English
 
 Turns an exported WhatsApp chat (TXT and photos) into printable pages or a PDF, in your browser, offline. The interface is in Italian.
