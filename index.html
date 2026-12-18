@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none';">
+<title>Stampa questa chat</title>
+<style>
+:root{color-scheme:light dark;--panel:#f5f5f7;--card:#fff;--btn:#e8e8ed;--btn-h:#dddde3;--hair:#e3e3e8;--text:#1d1d1f;--muted:#6e6e73;--accent:#0071e3;--accent-fill:#0071e3;--soft:#e8f1fc;--err:#c41d2a}
+@media(prefers-color-scheme:dark){:root{--panel:#1c1c1e;--card:#2c2c2e;--btn:#3a3a3c;--btn-h:#48484a;--hair:#3a3a3c;--text:#f5f5f7;--muted:#98989d;--accent:#0a84ff;--soft:#13273f;--err:#ff8a84}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--panel);color:var(--text);font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+.eyebrow{font-size:.78rem;font-weight:600;color:var(--muted)}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 4px}
+.private{color:var(--muted);font-size:.85rem}
+.intro{padding:8px 0 20px}
+h1,h2,.chat-title{font-weight:650;letter-spacing:-.02em;line-height:1.15;margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.3rem)}
+.intro p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.layout{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:16px;margin:0 0 40px;align-items:start}
+.params{min-width:0;background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:20px}
+.section{border-bottom:1px solid var(--hair);padding:0 0 18px;margin:0 0 18px}
+.section h2{font-size:1.05rem;margin:0 0 12px}
+.index{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-fill);color:#fff;font:700 .72rem system-ui;margin-inline-end:8px}
+.button,button{font:600 .92rem/1.25 inherit;font-family:inherit;border:0;padding:10px 18px;background:var(--btn);color:var(--text);cursor:pointer;min-height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.button:hover,button:hover:not(:disabled){background:var(--btn-h)}
+.pair{display:flex;gap:8px;flex-wrap:wrap}
+.primary,.primary:hover:not(:disabled){background:var(--accent-fill);color:#fff;width:100%}
+.primary:hover:not(:disabled){filter:brightness(1.08)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.compact label{display:block;color:var(--muted);font-size:.84rem;margin:0 0 4px}
+input[type=date],select{width:100%;font:inherit;font-size:.95rem;background:var(--panel);color:var(--text);border:1px solid transparent;border-radius:999px;min-height:44px;padding:5px 14px}
+.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0 12px}.dates>div{min-width:0}input[type=date]{min-width:0;padding-inline:12px;font-size:.85rem}
+.check{display:flex;align-items:flex-start;gap:8px;font-size:.92rem;margin:10px 0}
+.check input{width:18px;height:18px;accent-color:var(--accent);margin-top:3px}
+.hint{font-size:.82rem;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
+.error{color:var(--err);font-size:.9rem;min-height:1.3em}
+.preview{min-width:0}
+.preview-label{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);padding:0 4px 8px}
+.paper{min-height:460px;padding:clamp(16px,4vw,40px);background:var(--card);border:1px solid var(--hair);border-radius:20px;overflow-wrap:anywhere}
+.empty{display:grid;align-content:center;min-height:348px;color:var(--muted)}
+.empty h2,.chat-title{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--text)}
+.chat-meta{color:var(--muted);margin:8px 0 14px;font-size:.84rem}
+.date{background:var(--soft);color:var(--text);font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:999px;width:max-content;max-width:100%;margin:22px 0 6px;break-after:avoid}
+.msg{padding:10px 0;border-bottom:1px solid var(--hair);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg b{font-size:.92rem}
+.msg time{font-size:.75rem;color:var(--muted);margin-inline-start:.55rem}
+.msg.system{font-size:.85rem;color:var(--muted);font-style:italic}
+.msg img{display:block;max-width:min(100%,360px);max-height:270px;object-fit:contain;object-position:left;margin-top:8px;border-radius:12px}
+.more{margin-top:16px;width:100%}
+.print-only,[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:760px){.wrap{padding:0 16px}.layout{grid-template-columns:1fr}.paper{min-height:340px}.empty{min-height:270px}}
+@media(max-width:390px){.dates{grid-template-columns:1fr}}
+@page{size:A4;margin:16mm 15mm}
+@media print{:root{color-scheme:light}body{background:#fff;color:#000;font:10.5pt/1.35 system-ui}.wrap{margin:0;padding:0;max-width:none}.mast,.intro,.layout,.preview-label{display:none!important}.print-only{display:block!important}.chat-title{color:#000;font-size:23pt}.chat-meta{color:#444}.date{background:none;color:#000;border-radius:0;width:auto;border-bottom:1pt solid #777;padding-left:0;margin-top:15pt}.msg{padding:6pt 0;border-bottom:.4pt solid #bbb}.msg b{break-after:avoid}.msg img{max-width:90%;max-height:72mm;break-inside:avoid}.msg time{color:#444}}
+</style></head>
+<body><main class="wrap">
+<header class="mast"><span class="eyebrow">Esportazione WhatsApp</span><span class="private">Solo su questo dispositivo</span></header>
+<div class="intro"><h1>Stampa questa chat</h1><p>Apri una conversazione WhatsApp esportata, scegli i messaggi e trasformala in pagine da stampare o salvare in PDF.</p></div>
+<div class="layout"><aside class="params" aria-label="Opzioni chat">
+<section class="section"><h2><span class="index">01</span> Conversazione</h2>
+<div class="pair"><button type="button" class="secondary" id="openTxt">Apri file TXT</button><button type="button" class="secondary" id="demo">Prova esempio</button></div>
+<input class="sr" type="file" id="file" accept=".txt,text/plain" aria-label="Apri un file di testo"><p class="hint" id="filename">In WhatsApp, scegli Esporta chat. Se hai uno ZIP, estrai il TXT prima di aprirlo.</p>
+<p class="error" id="error" role="alert"></p>
+<button type="button" class="secondary" id="addPics">Aggiungi foto</button>
+<input class="sr" type="file" id="pics" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" multiple aria-label="Aggiungi immagini esportate"><p class="hint" id="picnote">Seleziona le foto estratte insieme alla chat: abbino quelle citate per nome.</p>
+</section>
+<section class="section"><h2><span class="index">02</span> Intervallo e contenuto</h2>
+<div class="compact"><label for="format">Formato delle date del file</label><select id="format"><option value="dmy">Giorno / mese / anno</option><option value="mdy">Mese / giorno / anno</option></select></div>
+<div class="dates compact"><div><label for="from">Dal</label><input id="from" type="date"></div><div><label for="to">Al</label><input id="to" type="date"></div></div>
+<label class="check"><input id="system" type="checkbox">Mostra i messaggi di sistema</label>
+</section>
+<section><h2 class="sr">Esportazione</h2><button class="primary" type="button" id="print" disabled>Stampa / salva PDF</button><p class="hint">Nella finestra di stampa scegli «Salva come PDF», se disponibile.</p></section>
+</aside>
+<section class="preview" aria-label="Anteprima"><div class="preview-label"><span class="eyebrow">Anteprima</span><span class="hint" id="amount" role="status" aria-live="polite"></span></div>
+<div class="paper" id="preview"></div></section></div>
+<section class="print-only" id="printOnly" aria-hidden="true"></section>
+</main>
+<script>
+const SYSTEM_PATTERN=/^(?:i messaggi e le chiamate\b|messages and calls\b|(?:hai )?cambiato (?:l['’]oggetto|il nome|l['’]immagine)\b|(?:you )?changed (?:the subject|the group name)\b|this message was deleted\b|questo messaggio è stato eliminato\b|(?:chiamata (?:vocale |video)?persa|missed (?:voice |video )?call)\b)/i;
+const MAX_PHOTO_BYTES=40_000_000, MAX_PHOTOS=80, MAX_PRINT_MESSAGES=1800, MAX_PRINT_IMAGES=80;
+const HEADER_LIKE=/^\s*\[?\d{1,4}[/.\-]\d{1,2}[/.\-]\d{1,4}\b[, ]+\d{1,2}[:.]\d{1,2}/;
+const BIDI=/[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+const HEADER=/^(\[)?(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2}|\d{4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?(?:\s*([ap]\.?\s*m\.?))?(\])?\s*(?:[-–]\s*)?(.*)$/i;
+const IMAGE=/(?:<\s*(?:attached|allegato|fichier joint|adjunto)\s*:\s*([^>\n]+\.(?:jpe?g|png|gif|webp|avif|bmp))\s*>|^([^\n<>]+\.(?:jpe?g|png|gif|webp|avif|bmp))\s*(?:\((?:file attached|file allegato|attached|allegato)\))?\s*$)/gim;
+function parseChat(raw,format='dmy'){
+ const messages=[];let current=null, skipped=0;
+ for(const original of raw.split(/\r\n|\n|\r/)){
+   const line=original.replace(BIDI,''), m=line.match(HEADER);
+   if(m&&Boolean(m[1])===Boolean(m[8])){
+     let y=Number(m[4]);if(y<100)y+=2000;
+     const a=Number(m[2]), b=Number(m[3]), mo=format==='mdy'?a:b, day=format==='mdy'?b:a;
+     let h=Number(m[5]);const min=Number(m[6]); const meridian=m[7]?.toLowerCase()[0];
+     if(meridian&&h>=1&&h<=12)h=h%12+(meridian==='p'?12:0);
+     const d=new Date(Date.UTC(y,mo-1,day));
+     if(d.getUTCFullYear()===y&&d.getUTCMonth()===mo-1&&d.getUTCDate()===day&&h<24&&min<60){
+       const body=m[9].trimEnd(), sender=!SYSTEM_PATTERN.test(body)&&body.match(/^([^:\n]{1,100}):\s+([\s\S]*)$/);
+       current={date:d.toISOString().slice(0,10),time:String(h).padStart(2,'0')+':'+m[6],author:sender?sender[1]:null,body:sender?sender[2]:body};
+       messages.push(current); continue;
+     }
+   }
+   if(HEADER_LIKE.test(line)){current=null;skipped++;continue;}
+   if(current){current.body+='\n'+line;}else if(line.trim())skipped++;
+ }
+ for(const item of messages){item.body=item.body.trimEnd();item.images=Array.from(item.body.matchAll(IMAGE),m=>(m[1]||m[2]).trim());}
+ return {messages,skipped};
+}
+function filterChat(msg,from,to,includeSystem){return msg.filter(m=>(includeSystem||m.author)&&(!from||m.date>=from)&&(!to||m.date<=to));}
+const demo='[12/12/26, 10:14:00] I messaggi e le chiamate sono crittografati end-to-end.\n[12/12/26, 10:14:10] Luca: Domani passiamo in centro?\n[12/12/26, 10:16:00] Bea: Sì! Ci troviamo alle 11 davanti al cinema.\nTi mando anche una foto del punto di ritrovo.\n‎[12/12/26, 10:17:12] Bea: ‎<allegato: 00000004-PHOTO-2026-12-12.jpg>\n13/12/2026, 11:04 - Luca: Sono qui!\n13/12/2026, 11:05 - Bea: Arrivo tra due minuti.';
+const $=id=>document.getElementById(id);
+let raw='', chatName='', parsed={messages:[],skipped:0}, visible=[], limit=160, photos=new Map(), photoSizes=new Map(), ambiguousPhotos=new Set(), printing=false;
+const key=f=>f.normalize('NFC').toLowerCase();
+const dateLabel=d=>new Intl.DateTimeFormat('it-IT',{dateStyle:'long',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
+function make(tag, txt, cls){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+function fill(node,items,cap,fullCount){
+ node.replaceChildren(make('h2',chatName,'chat-title'));
+ const range=items.length?(dateLabel(items[0].date)+' – '+dateLabel(visible.at(-1).date)):'';
+ node.append(make('p',fullCount+' messaggi · '+range,'chat-meta'));
+ let date;
+ for(const m of items.slice(0,cap)){
+   if(m.date!==date){date=m.date;node.append(make('div',dateLabel(date),'date'));}
+   const article=make('article',undefined,m.author?'msg':'msg system');
+   const header=make('header');if(m.author)header.append(make('b',m.author));
+   header.append(make('time',m.time));article.append(header,make('div',m.body));
+   for(const name of new Set(m.images)){const photo=photos.get(key(name));if(!photo)continue;const img=make('img');img.src=photo;img.alt=name;article.append(img);}
+   node.append(article);
+ }
+}
+function render(){
+ const from=$('from').value,to=$('to').value,bad=from&&to&&from>to;
+ visible=bad?[]:filterChat(parsed.messages,from,to,$('system').checked);
+ $('print').disabled=!visible.length;
+ $('amount').textContent=parsed.messages.length?visible.length+' visualizzati / '+parsed.messages.length+' nel file':'';
+ $('preview').replaceChildren();$('printOnly').replaceChildren();
+ $('error').textContent=bad?'La data iniziale è successiva alla data finale.':raw&&!parsed.messages.length?'Nessun messaggio riconosciuto. Controlla il TXT e il formato delle date.':parsed.skipped?parsed.skipped+' righe iniziali non riconosciute.':'';
+ if(!visible.length){const e=make('div',undefined,'empty');e.append(make('h2',parsed.messages.length?'Nessun messaggio nell’intervallo.':'La tua chat, su carta.'),make('p',parsed.messages.length?'Modifica i filtri per vedere altri messaggi.':'Apri un file TXT o prova la conversazione di esempio.'));$('preview').append(e);return;}
+ fill($('preview'),visible,limit,visible.length);
+ if(visible.length>limit){const more=make('button','Mostra altri messaggi','secondary more');more.type='button';more.onclick=()=>{limit+=160;render()};$('preview').append(more);}
+}
+function reparse(){limit=160;parsed=parseChat(raw,$('format').value);render();photoNote();}
+function photoNote(){
+ const refs=new Set(parsed.messages.flatMap(x=>x.images.map(key)));
+ const matched=[...photos.keys()].filter(x=>refs.has(x)).length;
+ $('picnote').textContent=photos.size?matched+' immagini abbinate su '+photos.size+' selezionate.'+(ambiguousPhotos.size?' Alcuni nomi sono ambigui e sono esclusi.':'')+(matched<photos.size?' I nomi devono corrispondere al TXT.':''):'Seleziona le foto estratte insieme alla chat: abbino quelle citate per nome.';
+}
+function reset(source,title){raw=source;chatName=title;$('filename').textContent=title;for(const url of photos.values())URL.revokeObjectURL(url);photos.clear();photoSizes.clear();ambiguousPhotos.clear();$('pics').value='';$('from').value='';$('to').value='';reparse();}
+$('openTxt').onclick=()=>$('file').click();$('addPics').onclick=()=>$('pics').click();
+for(const id of ['file','pics']) $(id).tabIndex=-1;
+$('demo').onclick=()=>{$('format').value='dmy';reset(demo,'Una domenica al cinema');};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>8000000)throw Error('Per questa versione usa un TXT fino a 8 MB.');reset(await f.text(),f.name.replace(/\.txt$/i,''));}catch(err){$('error').textContent=err.message||'Il file non è leggibile.';}e.target.value='';};
+$('pics').onchange=e=>{
+  if(printing)return;
+  let rejected=0;
+  let total=[...photoSizes.values()].reduce((a,b)=>a+b,0);
+  for(const f of e.target.files){
+    const k=key(f.name);
+    if(ambiguousPhotos.has(k)){rejected++;continue;}
+    if(photos.has(k)){
+      URL.revokeObjectURL(photos.get(k)); photos.delete(k); total-=photoSizes.get(k); photoSizes.delete(k); ambiguousPhotos.add(k); rejected++; continue;
+    }
+    if(photos.size>=MAX_PHOTOS||f.size>8e6||total+f.size>MAX_PHOTO_BYTES||!/^image\/(?:png|jpeg|webp|gif|avif|bmp)$/.test(f.type)){rejected++;continue;}
+    photos.set(k,URL.createObjectURL(f)); photoSizes.set(k,f.size); total+=f.size;
+  }
+  e.target.value='';photoNote();
+  if(rejected)$('picnote').textContent+=' '+rejected+' esclusi per nome ambiguo, formato o limiti.';
+  render();
+};
+$('format').onchange=reparse;
+for(const id of ['from','to','system'])$(id).onchange=()=>{limit=160;render()};
+$('print').onclick=async()=>{
+  if(!visible.length || printing)return;
+  const snapshot=visible.slice();
+  const attached=snapshot.reduce((n,m)=>n+[...new Set(m.images)].filter(name=>photos.has(key(name))).length,0);
+  if(snapshot.length>MAX_PRINT_MESSAGES || attached>MAX_PRINT_IMAGES){$('error').textContent='Esportazione troppo grande. Scegli un intervallo più breve.';return;}
+  if(parsed.skipped && !window.confirm('Il TXT contiene righe non riconosciute, escluse dalla stampa. Continuare con l’anteprima corrente?'))return;
+  printing=true;$('print').disabled=true;
+  const controls=[...document.querySelectorAll('.params button,.params input,.params select')];
+  const old=controls.map(c=>c.disabled);
+  for(const c of controls)c.disabled=true;
+  try{
+    const node=$('printOnly');fill(node,snapshot,snapshot.length,snapshot.length);
+    for(const img of node.querySelectorAll('img')){try{await img.decode()}catch{}}
+    window.print();
+  }finally{printing=false;controls.forEach((c,i)=>c.disabled=old[i]);$('print').disabled=!visible.length;}
+};
+window.addEventListener('afterprint',()=>{$('printOnly').replaceChildren();});
+render();
+</script></body></html>
